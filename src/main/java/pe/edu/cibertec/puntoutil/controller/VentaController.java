@@ -1,15 +1,18 @@
+
 package pe.edu.cibertec.puntoutil.controller;
 
 import jakarta.validation.Valid;
-import pe.edu.cibertec.puntoutil.dto.VentaRequest;
-import pe.edu.cibertec.puntoutil.entity.Venta;
-import pe.edu.cibertec.puntoutil.service.VentaService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import pe.edu.cibertec.puntoutil.dto.VentaRequest;
+import pe.edu.cibertec.puntoutil.entity.Venta;
+import pe.edu.cibertec.puntoutil.service.VentaService;
+
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/ventas")
@@ -20,26 +23,47 @@ public class VentaController {
     private VentaService ventaService;
 
     @PostMapping
-    public ResponseEntity<?> registrarVenta(@Valid @RequestBody VentaRequest request) {
+    public ResponseEntity<?> registrarVenta(
+            @Valid @RequestBody VentaRequest request) {
+
         try {
             Venta nuevaVenta = ventaService.registrarVenta(request);
-            return new ResponseEntity<>(nuevaVenta, HttpStatus.CREATED);
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
+
+            Map<String, Object> respuesta = Map.of(
+                    "id", nuevaVenta.getId(),
+                    "total", nuevaVenta.getTotal()
+            );
+
+            return ResponseEntity
+                    .status(HttpStatus.CREATED)
+                    .body(respuesta);
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
         }
     }
 
     @GetMapping
     public ResponseEntity<List<Venta>> listarVentas() {
-        return ResponseEntity.ok(ventaService.listarVentas());
+        return ResponseEntity.ok(
+                ventaService.listarVentas()
+        );
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> obtenerPorId(@PathVariable Long id) {
+    public ResponseEntity<?> obtenerPorId(
+            @PathVariable Long id) {
+
         try {
-            return ResponseEntity.ok(ventaService.obtenerPorId(id));
+            Venta venta = ventaService.obtenerPorId(id);
+            return ResponseEntity.ok(venta);
+
         } catch (RuntimeException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(e.getMessage());
+            return ResponseEntity
+                    .status(HttpStatus.NOT_FOUND)
+                    .body(e.getMessage());
         }
     }
 }
