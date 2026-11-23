@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { AuthService } from './auth.service';
 import { authInterceptor } from './auth.interceptor';
 
-describe('Autenticación PuntoÚtil', () => {
+describe('Autenticación Bodeguia', () => {
   let auth: AuthService;
   let http: HttpTestingController;
 

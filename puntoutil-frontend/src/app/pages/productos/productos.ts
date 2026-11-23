@@ -80,7 +80,7 @@ export class ProductosPage implements OnInit {
         },
         error: () => {
           this.error.set(
-            'No se pudo conectar con el backend de PuntoÚtil.'
+            'No se pudo conectar con el backend de Bodeguia.'
           );
           this.cargando.set(false);
         }
